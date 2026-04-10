@@ -1,6 +1,6 @@
-# plcmspip-proftpd
+# Polycom / Poly default "PlcmSpIp" FTP provisioning server
 
-Dockerized ProFTPD server with full environment-based configuration.
+Dockerized ProFTPD server with environment-based configuration.
 
 ---
 
@@ -10,9 +10,9 @@ Dockerized ProFTPD server with full environment-based configuration.
 - System user authentication
 - Configurable FTP port (`FTP_PORT`)
 - Passive mode support (`50100–50200` default)
-- Docker stdout logging
 - Chrooted user directories
 - Simple single-container deployment
+- Logging to file and to stdout
 
 ---
 
@@ -32,6 +32,5 @@ Dockerized ProFTPD server with full environment-based configuration.
 ---
 
 ## Build
-
 ```bash
 docker build -t tkrn/plcmspip-proftpd .
