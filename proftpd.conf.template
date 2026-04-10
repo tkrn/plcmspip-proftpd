@@ -1,0 +1,18 @@
+ServerName                      "PlcmSpIp-ProFTPD Server"
+ServerType                      standalone
+DefaultServer                   on
+Port                            ${FTP_PORT}
+RequireValidShell               off
+UseReverseDNS                   off
+PassivePorts                    ${PASV_MIN_PORT} ${PASV_MAX_PORT}
+
+<IfModule mod_core.c>
+MasqueradeAddress ${PASV_IP}
+</IfModule>
+
+AuthOrder                       mod_auth_unix.c
+PersistentPasswd                off
+RequireValidShell               off
+DefaultRoot                     ~
+AllowOverwrite                  on
+MaxInstances                    30

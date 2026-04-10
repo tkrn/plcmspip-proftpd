@@ -1,0 +1,28 @@
+services:
+  ftp:
+    build: .
+    image: tkrn/plcmspip-proftpd
+    container_name: ftp-1
+    restart: unless-stopped
+
+    environment:
+      FTP_USER: PlcmSpIp
+      FTP_PASS: PlcmSpIp
+      FTP_UID: 5000
+      FTP_GID: 5000
+      FTP_PORT: 21
+      PASV_MIN_PORT: 50100
+      PASV_MAX_PORT: 50200
+
+    ports:
+      - "21:21"
+      - "50100-50200:50100-50200"
+ 
+    volumes:
+      - ./data:/srv/ftp
+
+    tty: true
+    stdin_open: true
+
+volumes:
+  ftp-data:
