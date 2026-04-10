@@ -24,11 +24,36 @@ PASV_MIN_PORT="${PASV_MIN_PORT:-50100}"
 PASV_MAX_PORT="${PASV_MAX_PORT:-50200}"
 
 # =========================================================
+# LOGGING SETUP
+# =========================================================
+LOG_DIR="${FTP_ROOT}/logs"
+MAIN_LOG="${FTP_ROOT}/logs/proftpd.log"
+XFER_LOG="${FTP_ROOT}/logs/xfer.log"
+
+mkdir -p "${FTP_ROOT}/logs"
+chown -R "${FTP_UID}:${FTP_GID}" "${FTP_ROOT}/logs"
+chmod 775 "${FTP_ROOT}/logs"
+touch "${MAIN_LOG}"
+touch "${XFER_LOG}"
+chmod 664 "${MAIN_LOG}"
+chmod 664 "${XFER_LOG}"
+
+# Stream logs to stdout
+tail -F "${MAIN_LOG}" "${XFER_LOG}" &
+TAIL_PID=$!
+
+cleanup_logs() {
+  kill "${TAIL_PID}" 2>/dev/null || true
+}
+
+trap cleanup_logs TERM INT
+
+# =========================================================
 # LOG BANNER
 # =========================================================
 echo ""
 echo "======================================================"
-echo " PROFTPD (PRODUCTION BULLETPROOF MODE)"
+echo " PlcmSpIp-proFTPD Server"
 echo "======================================================"
 echo "User:        ${FTP_USER}"
 echo "FTP Port:    ${FTP_PORT}"
@@ -36,8 +61,16 @@ echo "Passive:     ${PASV_MIN_PORT} - ${PASV_MAX_PORT}"
 echo "PASV IP:     ${PASV_ADDRESS:-auto}"
 echo "Root:        ${FTP_ROOT}"
 echo "User Dir:    ${FTP_SHARED}"
+echo "Main Log:    ${MAIN_LOG}"
+echo "Xfer Log:    ${XFER_LOG}"
 echo "======================================================"
 echo ""
+echo "https://github.com/tkrn/plcmspip-proftpd"
+echo "https://hub.docker.com/r/tkrn/plcmspip-proftpd"
+echo ""
+echo "======================================================"
+echo ""
+
 
 # =========================================================
 # VALIDATION (FAIL FAST, NO SILENT CORRUPTION)
@@ -99,19 +132,13 @@ chmod 775 "${FTP_SHARED}"
 # ==========================
 
 detect_pasv_ip() {
-  # 1. If user explicitly set PASV_ADDRESS, use it
   if [ -n "${PASV_ADDRESS:-}" ]; then
     echo "${PASV_ADDRESS}"
     return
   fi
 
-  # 2. Try to detect container outbound interface IP
   ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' && return
-
-  # 3. Fallback: hostname IP
   hostname -i | awk '{print $1}' && return
-
-  # 4. Last resort
   echo "127.0.0.1"
 }
 

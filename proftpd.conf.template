@@ -16,3 +16,6 @@ RequireValidShell               off
 DefaultRoot                     ~
 AllowOverwrite                  on
 MaxInstances                    30
+SystemLog                       ${FTP_ROOT}/logs/proftpd.log
+TransferLog                     ${FTP_ROOT}/logs/xfer.log
+#ExtendedLog                    ${FTP_ROOT}/logs/xfer.log ALL default
